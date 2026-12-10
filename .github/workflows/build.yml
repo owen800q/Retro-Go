@@ -5,6 +5,11 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Publish the Windows demo to the release with this tag (for example v0.1.0). Leave empty to only build."
+        required: false
 
 permissions:
   contents: read
@@ -61,8 +66,16 @@ jobs:
         with:
           name: retro-demo-windows-amd64
           path: retro-demo-windows-amd64.exe
-      - name: Attach to the release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish to the release
+        # Runs for a pushed v* tag (publishing a release on GitHub pushes its
+        # tag) and for a manual run that names a tag. The release is created
+        # when it does not exist yet.
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${GITHUB_REF_NAME}" retro-demo-windows-amd64.exe --clobber
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Retro-Go demo $TAG" --generate-notes
+          fi
+          gh release upload "$TAG" retro-demo-windows-amd64.exe --clobber

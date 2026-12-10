@@ -226,6 +226,8 @@ To build the Windows demo from any platform:
 GOOS=windows GOARCH=amd64 go build -ldflags "-H windowsgui" -o retro-demo.exe ./cmd/retro-demo
 ```
 
+CI builds this executable for every pull request (the `retro-demo-windows-amd64` artifact of the build workflow). Publishing a GitHub release with a `v*` tag, or running the build workflow manually with a tag, attaches it to that release.
+
 ## License
 
 [Apache License 2.0](LICENSE).
