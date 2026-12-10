@@ -56,13 +56,13 @@ jobs:
         env:
           GOOS: windows
           GOARCH: amd64
-        run: go build -trimpath -ldflags "-H windowsgui -s -w" -o retro-demo.exe ./cmd/retro-demo
+        run: go build -trimpath -ldflags "-H windowsgui -s -w" -o retro-demo-windows-amd64.exe ./cmd/retro-demo
       - uses: actions/upload-artifact@v4
         with:
           name: retro-demo-windows-amd64
-          path: retro-demo.exe
+          path: retro-demo-windows-amd64.exe
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${GITHUB_REF_NAME}" retro-demo.exe --clobber
+        run: gh release upload "${GITHUB_REF_NAME}" retro-demo-windows-amd64.exe --clobber
